@@ -43,10 +43,9 @@ lerna-debug.log*
 .env.*
 !.env.example
 
-# Storage cache
-/storage
-*.xlsx
-*.csv
+# temp directory
+.temp
+.tmp
 
 # Runtime data
 pids
