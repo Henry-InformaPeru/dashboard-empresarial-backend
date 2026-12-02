@@ -1,4 +1,5 @@
 import {
+  HttpException,
   Injectable,
   type CallHandler,
   type ExecutionContext,
@@ -39,22 +40,26 @@ export class AuditoriaInterceptor implements NestInterceptor {
     const accion = `${metodo} ${ruta}`;
 
     const grabar = (codigoHttp: number) => {
-      const actor = req.user;
-      const body = req.body as Record<string, unknown> | undefined;
-      const usernameFallback =
-        typeof body?.username === 'string' ? body.username.trim() : null;
+      try {
+        const actor = req.user;
+        const body = req.body as Record<string, unknown> | undefined;
+        const usernameFallback =
+          typeof body?.username === 'string' ? body.username.trim() : null;
 
-      void this.auditoria.registrar({
-        actorId: actor?.sub ?? null,
-        actorUsername: actor?.username ?? usernameFallback,
-        actorRolId: actor?.rolId ?? null,
-        accion,
-        metodoHttp: metodo,
-        ruta,
-        codigoHttp,
-        ipOrigen,
-        detalle: body,
-      });
+        void this.auditoria.registrar({
+          actorId: actor?.sub ?? null,
+          actorUsername: actor?.username ?? usernameFallback,
+          actorRolId: actor?.rolId ?? null,
+          accion,
+          metodoHttp: metodo,
+          ruta,
+          codigoHttp,
+          ipOrigen,
+          detalle: body,
+        });
+      } catch {
+        // La auditoría nunca debe interrumpir ni reemplazar la respuesta HTTP original
+      }
     };
 
     return next.handle().pipe(
@@ -62,11 +67,19 @@ export class AuditoriaInterceptor implements NestInterceptor {
         next: () => grabar(res.statusCode || 200),
         error: (err: unknown) => {
           let status = 500;
-          if (typeof err === 'object' && err !== null && 'getStatus' in err) {
-            const fn = (err as { getStatus?: unknown }).getStatus;
-            if (typeof fn === 'function') {
-              const s = (fn as () => unknown)();
+          if (err instanceof HttpException) {
+            status = err.getStatus();
+          } else if (
+            typeof err === 'object' &&
+            err !== null &&
+            'getStatus' in err &&
+            typeof (err as { getStatus?: unknown }).getStatus === 'function'
+          ) {
+            try {
+              const s = (err as { getStatus: () => unknown }).getStatus();
               if (typeof s === 'number') status = s;
+            } catch {
+              status = 500;
             }
           }
           grabar(status);
