@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { databaseConfig } from './config/database.config';
@@ -12,6 +14,7 @@ import { AsignacionesModule } from './modules/asignaciones/asignacionesModule';
 import { UsuariosModule } from './modules/usuarios/usuariosModule';
 import { HealthController } from './modules/health/healthController';
 import { LicenciasModule } from './modules/licencias/licenciasModule';
+import { AuditoriaModule } from './modules/auditoria/auditoriaModule';
 
 @Module({
   imports: [
@@ -19,6 +22,13 @@ import { LicenciasModule } from './modules/licencias/licenciasModule';
       isGlobal: true,
       validationSchema: envValidationSchema,
     }),
+
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60_000,
+        limit: 120,
+      },
+    ]),
 
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
@@ -32,7 +42,14 @@ import { LicenciasModule } from './modules/licencias/licenciasModule';
     AsignacionesModule,
     UsuariosModule,
     LicenciasModule,
+    AuditoriaModule,
   ],
   controllers: [HealthController],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule {}

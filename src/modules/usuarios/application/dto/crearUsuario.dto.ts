@@ -5,4 +5,5 @@ export interface CrearUsuarioDto {
   email: string | null;
   nombreCompleto: string | null;
   password: string;
+  exigirMfa?: boolean;
 }

@@ -22,6 +22,7 @@ import { ObtenerDetalleUsuarioController } from './infrastructure/http/controlle
 import { CambiarEstadoUsuarioController } from './infrastructure/http/controllers/cambiarEstadoUsuarioController';
 import { CambiarPasswordUsuarioController } from './infrastructure/http/controllers/cambiarPasswordUsuarioController';
 import { EliminarUsuarioController } from './infrastructure/http/controllers/eliminarUsuarioController';
+import { ResetearMfaUsuarioController } from './infrastructure/http/controllers/resetearMfaUsuarioController';
 
 import { RolesGuard } from '../../shared/infrastructure/guards/rolesGuard';
 
@@ -38,6 +39,7 @@ import { RolesGuard } from '../../shared/infrastructure/guards/rolesGuard';
     CambiarEstadoUsuarioController,
     CambiarPasswordUsuarioController,
     EliminarUsuarioController,
+    ResetearMfaUsuarioController,
   ],
   providers: [
     CrearUsuarioUseCase,

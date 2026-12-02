@@ -41,6 +41,8 @@ export class ObtenerDetalleUsuarioUseCase {
       nombreCompleto: usuario.nombreCompleto,
       estado: usuario.estado,
       fechaCreacion: usuario.fechaCreacion,
+      mfaHabilitado: usuario.mfaHabilitado ?? false,
+      mfaObligatorio: usuario.mfaObligatorio ?? false,
     };
   }
 }

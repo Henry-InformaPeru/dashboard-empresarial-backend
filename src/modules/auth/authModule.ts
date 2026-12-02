@@ -26,7 +26,9 @@ import { AccesoActualService } from '../../shared/infrastructure/security/acceso
 import { RolesGuard } from '../../shared/infrastructure/guards/rolesGuard';
 import { EmpresaGuard } from '../../shared/infrastructure/guards/empresaGuard';
 import { LoginController } from './infrastructure/http/controllers/loginController';
+import { MfaController } from './infrastructure/http/controllers/mfaController';
 import { ObtenerPerfilController } from './infrastructure/http/controllers/obtenerPerfilController';
+import { MfaService } from './application/services/mfa.service';
 
 @Module({
   imports: [
@@ -45,10 +47,11 @@ import { ObtenerPerfilController } from './infrastructure/http/controllers/obten
     PassportModule,
   ],
 
-  controllers: [LoginController, ObtenerPerfilController],
+  controllers: [LoginController, MfaController, ObtenerPerfilController],
 
   providers: [
     AuthService,
+    MfaService,
     ObtenerPerfilUseCase,
     JwtStrategy,
     JwtAuthGuard,

@@ -10,6 +10,7 @@ export interface DatosNuevoUsuario {
   email: string | null;
   nombreCompleto: string | null;
   passwordHash: string;
+  mfaObligatorio?: boolean;
 }
 
 export interface UsuarioAdminRepositoryPort {
@@ -24,5 +25,11 @@ export interface UsuarioAdminRepositoryPort {
     cupo?: CupoExigido | null,
   ): Promise<void>;
   actualizarPasswordHash(id: number, passwordHash: string): Promise<void>;
+  actualizarMfa(
+    id: number,
+    mfaObligatorio: boolean,
+    resetearMfa: boolean,
+  ): Promise<void>;
+  desactivarMfa(id: number): Promise<void>;
   eliminar(id: number): Promise<void>;
 }

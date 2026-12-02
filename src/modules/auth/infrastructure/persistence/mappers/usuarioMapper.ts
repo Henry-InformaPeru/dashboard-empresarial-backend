@@ -13,6 +13,12 @@ export class UsuarioMapper {
       passwordHash: entity.passwordHash,
       estado: entity.estado,
       fechaCreacion: entity.fechaCreacion,
+      tokenVersion: entity.tokenVersion ?? 0,
+      intentosFallidos: entity.intentosFallidos ?? 0,
+      bloqueadoHasta: entity.bloqueadoHasta ?? null,
+      mfaHabilitado: entity.mfaHabilitado ?? false,
+      mfaObligatorio: entity.mfaObligatorio ?? false,
+      mfaSecretoCifrado: entity.mfaSecretoCifrado ?? null,
     };
   }
 }

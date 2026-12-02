@@ -114,6 +114,7 @@ export class CrearUsuarioUseCase {
         email: datos.email?.trim() || null,
         nombreCompleto: datos.nombreCompleto?.trim() || null,
         passwordHash,
+        mfaObligatorio: Boolean(datos.exigirMfa),
       },
       cupo,
     );
@@ -131,6 +132,8 @@ export class CrearUsuarioUseCase {
       nombreCompleto: usuario.nombreCompleto,
       estado: usuario.estado,
       fechaCreacion: usuario.fechaCreacion,
+      mfaHabilitado: usuario.mfaHabilitado ?? false,
+      mfaObligatorio: usuario.mfaObligatorio ?? false,
     };
   }
 }

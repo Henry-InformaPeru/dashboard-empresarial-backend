@@ -78,7 +78,13 @@ async function main() {
     if (existente.rowCount > 0) {
       await cliente.query(
         `UPDATE seguridad."Usuarios"
-            SET password_hash = $2, estado = 'ACTIVO', id_rol = 1, id_empresa = NULL
+            SET password_hash = $2,
+                estado = 'ACTIVO',
+                id_rol = 1,
+                id_empresa = NULL,
+                token_version = token_version + 1,
+                intentos_fallidos = 0,
+                bloqueado_hasta = NULL
           WHERE id_usuario = $1`,
         [existente.rows[0].id_usuario, hash],
       );

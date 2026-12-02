@@ -27,6 +27,8 @@ export class ObtenerPerfilUseCase {
       nombreCompleto: usuario.nombreCompleto,
       rolId: usuario.rolId,
       empresaId: usuario.empresaId,
+      mfaHabilitado: usuario.mfaHabilitado ?? false,
+      mfaObligatorio: usuario.mfaObligatorio ?? false,
     };
   }
 }

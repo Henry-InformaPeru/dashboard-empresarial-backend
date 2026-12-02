@@ -8,4 +8,10 @@ export interface Usuario {
   passwordHash: string;
   estado: string;
   fechaCreacion: Date;
+  tokenVersion?: number;
+  intentosFallidos?: number;
+  bloqueadoHasta?: Date | null;
+  mfaHabilitado?: boolean;
+  mfaObligatorio?: boolean;
+  mfaSecretoCifrado?: string | null;
 }

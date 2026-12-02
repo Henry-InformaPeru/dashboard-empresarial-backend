@@ -4,4 +4,6 @@ export interface PerfilUsuarioDto {
   nombreCompleto: string | null;
   rolId: number | null;
   empresaId: number | null;
+  mfaHabilitado?: boolean;
+  mfaObligatorio?: boolean;
 }
