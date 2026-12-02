@@ -55,4 +55,28 @@ export class UsuarioOrmEntity {
     default: () => 'now()',
   })
   fechaCreacion!: Date;
+
+  @Column({ name: 'token_version', type: 'int', default: 0 })
+  tokenVersion!: number;
+
+  @Column({ name: 'intentos_fallidos', type: 'int', default: 0 })
+  intentosFallidos!: number;
+
+  @Column({ name: 'bloqueado_hasta', type: 'timestamptz', nullable: true })
+  bloqueadoHasta!: Date | null;
+
+  @Column({ name: 'mfa_habilitado', type: 'boolean', default: false })
+  mfaHabilitado!: boolean;
+
+  @Column({ name: 'mfa_obligatorio', type: 'boolean', default: false })
+  mfaObligatorio!: boolean;
+
+  @Column({
+    name: 'mfa_secreto_cifrado',
+    type: 'varchar',
+    length: 512,
+    nullable: true,
+    select: false,
+  })
+  mfaSecretoCifrado!: string | null;
 }

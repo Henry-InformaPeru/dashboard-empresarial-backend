@@ -20,8 +20,19 @@ export class UsuarioRepository implements UsuarioRepositoryPort {
     const usuario = await this.repository
       .createQueryBuilder('usuario')
       .addSelect('usuario.passwordHash')
+      .addSelect('usuario.mfaSecretoCifrado')
       // Sin distinguir mayúsculas, como hacía SQL Server por su collation
       .where('LOWER(usuario.username) = LOWER(:username)', { username })
+      .getOne();
+
+    return usuario ? UsuarioMapper.toDomain(usuario) : null;
+  }
+
+  async buscarPorIdConMfa(id: number): Promise<Usuario | null> {
+    const usuario = await this.repository
+      .createQueryBuilder('usuario')
+      .addSelect('usuario.mfaSecretoCifrado')
+      .where('usuario.id = :id', { id })
       .getOne();
 
     return usuario ? UsuarioMapper.toDomain(usuario) : null;
@@ -52,7 +63,48 @@ export class UsuarioRepository implements UsuarioRepositoryPort {
       nombreCompleto: usuario.nombreCompleto,
       rolId: usuario.rolId,
       empresaId: usuario.empresaId,
+      mfaHabilitado: usuario.mfaHabilitado ?? false,
+      mfaObligatorio: usuario.mfaObligatorio ?? false,
       estado: usuario.estado,
     };
+  }
+
+  async registrarIntentoFallido(
+    id: number,
+    intentosFallidos: number,
+    bloqueadoHasta: Date | null,
+  ): Promise<void> {
+    await this.repository.update(id, { intentosFallidos, bloqueadoHasta });
+  }
+
+  async limpiarIntentosFallidos(id: number): Promise<void> {
+    await this.repository.update(id, {
+      intentosFallidos: 0,
+      bloqueadoHasta: null,
+    });
+  }
+
+  async incrementarTokenVersion(id: number): Promise<void> {
+    await this.repository
+      .createQueryBuilder()
+      .update(UsuarioOrmEntity)
+      .set({ tokenVersion: () => 'token_version + 1' })
+      .where('id_usuario = :id', { id })
+      .execute();
+  }
+
+  async guardarSecretoMfa(id: number, secretoCifrado: string): Promise<void> {
+    await this.repository.update(id, { mfaSecretoCifrado: secretoCifrado });
+  }
+
+  async activarMfa(id: number): Promise<void> {
+    await this.repository.update(id, { mfaHabilitado: true });
+  }
+
+  async desactivarMfa(id: number): Promise<void> {
+    await this.repository.update(id, {
+      mfaHabilitado: false,
+      mfaSecretoCifrado: null,
+    });
   }
 }

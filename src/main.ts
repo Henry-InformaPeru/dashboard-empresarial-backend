@@ -1,6 +1,8 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
 
 import { AppModule } from './app.module';
 
@@ -12,12 +14,19 @@ async function bootstrap(): Promise<void> {
     app.set('trust proxy', true);
   }
 
-  // En producción CORS_ORIGIN lista las webs permitidas; vacío = cualquiera (solo desarrollo)
+  // Cabeceras de seguridad HTTP (HSTS, X-Content-Type-Options, X-Frame-Options, etc.)
+  app.use(helmet());
+  app.use(cookieParser());
+
+  // En producción CORS_ORIGIN lista las webs permitidas; vacío = refleja origen (solo desarrollo) con credentials para cookie HttpOnly
   const origenes = (process.env.CORS_ORIGIN ?? '')
     .split(',')
     .map((origen) => origen.trim())
     .filter(Boolean);
-  app.enableCors(origenes.length > 0 ? { origin: origenes } : undefined);
+  app.enableCors({
+    origin: origenes.length > 0 ? origenes : true,
+    credentials: true,
+  });
 
   // Validación global de los DTO
   app.useGlobalPipes(

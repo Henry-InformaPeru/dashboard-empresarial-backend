@@ -63,6 +63,8 @@ export class UsuarioAdminRepository implements UsuarioAdminRepositoryPort {
             nombreCompleto: datos.nombreCompleto,
             passwordHash: datos.passwordHash,
             estado: 'ACTIVO',
+            mfaHabilitado: false,
+            mfaObligatorio: Boolean(datos.mfaObligatorio),
           });
           return manager.save(nuevo);
         },
@@ -78,6 +80,8 @@ export class UsuarioAdminRepository implements UsuarioAdminRepositoryPort {
         passwordHash: '',
         estado: creado.estado,
         fechaCreacion: creado.fechaCreacion,
+        mfaHabilitado: false,
+        mfaObligatorio: Boolean(creado.mfaObligatorio),
       };
     } catch (error: unknown) {
       if (this.esErrorDuplicado(error)) {
@@ -120,6 +124,8 @@ export class UsuarioAdminRepository implements UsuarioAdminRepositoryPort {
       passwordHash: '',
       estado: usuario.estado,
       fechaCreacion: usuario.fechaCreacion,
+      mfaHabilitado: usuario.mfaHabilitado ?? false,
+      mfaObligatorio: usuario.mfaObligatorio ?? false,
     };
   }
 
@@ -135,6 +141,8 @@ export class UsuarioAdminRepository implements UsuarioAdminRepositoryPort {
       passwordHash: '',
       estado: usuario.estado,
       fechaCreacion: usuario.fechaCreacion,
+      mfaHabilitado: usuario.mfaHabilitado ?? false,
+      mfaObligatorio: usuario.mfaObligatorio ?? false,
     }));
   }
 
@@ -144,6 +152,15 @@ export class UsuarioAdminRepository implements UsuarioAdminRepositoryPort {
     cupo: CupoExigido | null = null,
   ): Promise<void> {
     if (!cupo) {
+      if (estado === 'INACTIVO') {
+        await this.repository
+          .createQueryBuilder()
+          .update(UsuarioOrmEntity)
+          .set({ estado, tokenVersion: () => 'token_version + 1' })
+          .where('id_usuario = :id', { id })
+          .execute();
+        return;
+      }
       await this.repository.update(id, { estado });
       return;
     }
@@ -158,7 +175,44 @@ export class UsuarioAdminRepository implements UsuarioAdminRepositoryPort {
     id: number,
     passwordHash: string,
   ): Promise<void> {
-    await this.repository.update(id, { passwordHash });
+    // Al cambiar contraseña se incrementa token_version para revocar de inmediato sesiones previas (B-07)
+    await this.repository
+      .createQueryBuilder()
+      .update(UsuarioOrmEntity)
+      .set({
+        passwordHash,
+        tokenVersion: () => 'token_version + 1',
+        intentosFallidos: 0,
+        bloqueadoHasta: null,
+      })
+      .where('id_usuario = :id', { id })
+      .execute();
+  }
+
+  async actualizarMfa(
+    id: number,
+    mfaObligatorio: boolean,
+    resetearMfa: boolean,
+  ): Promise<void> {
+    if (resetearMfa) {
+      await this.repository
+        .createQueryBuilder()
+        .update(UsuarioOrmEntity)
+        .set({
+          mfaObligatorio,
+          mfaHabilitado: false,
+          mfaSecretoCifrado: null,
+          tokenVersion: () => 'token_version + 1',
+        })
+        .where('id_usuario = :id', { id })
+        .execute();
+      return;
+    }
+    await this.repository.update(id, { mfaObligatorio });
+  }
+
+  async desactivarMfa(id: number): Promise<void> {
+    await this.actualizarMfa(id, false, true);
   }
 
   async eliminar(id: number): Promise<void> {

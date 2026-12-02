@@ -1,4 +1,5 @@
 import {
+  IsBoolean,
   IsEmail,
   IsIn,
   IsInt,
@@ -34,7 +35,11 @@ export class CrearUsuarioHttpDto {
   nombreCompleto!: string | null;
 
   @IsString()
-  @MinLength(6)
+  @MinLength(12)
   @MaxLength(72)
   password!: string;
+
+  @IsOptional()
+  @IsBoolean()
+  exigirMfa?: boolean;
 }

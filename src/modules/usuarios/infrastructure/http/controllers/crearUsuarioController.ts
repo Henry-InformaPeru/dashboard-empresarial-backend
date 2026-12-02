@@ -44,6 +44,7 @@ export class CrearUsuarioController {
         email: body.email ?? null,
         nombreCompleto: body.nombreCompleto ?? null,
         password: body.password,
+        exigirMfa: Boolean(body.exigirMfa),
       },
       request.user.rolId,
     );

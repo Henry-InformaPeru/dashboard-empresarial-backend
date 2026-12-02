@@ -7,4 +7,6 @@ export interface UsuarioResponseDto {
   nombreCompleto: string | null;
   estado: string;
   fechaCreacion: Date;
+  mfaHabilitado?: boolean;
+  mfaObligatorio?: boolean;
 }

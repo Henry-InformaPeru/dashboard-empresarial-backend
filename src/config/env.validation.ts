@@ -19,6 +19,15 @@ export const envValidationSchema = Joi.object({
   // Detrás del túnel de Cloudflare hay un proxy: true para leer bien la IP del cliente
   TRUST_PROXY: Joi.boolean().default(false),
 
+  // Cookies HttpOnly (Fase 2). COOKIE_SECURE vacío = automático (true si NODE_ENV=production o TRUST_PROXY=true)
+  COOKIE_SECURE: Joi.boolean().optional(),
+  COOKIE_SAME_SITE: Joi.string().valid('lax', 'strict', 'none').default('lax'),
+  COOKIE_DOMAIN: Joi.string().allow('').default(''),
+
+  // MFA TOTP (RFC 6238). Si MFA_ENCRYPTION_KEY está vacío, se deriva una clave AES-256 desde JWT_SECRET
+  MFA_ENCRYPTION_KEY: Joi.string().allow('').default(''),
+  MFA_ISSUER: Joi.string().default('Dashboard Empresarial Sulotec'),
+
   // Licencias de Sulotec (servicio común). LICENCIAS_TOKEN vacío = licencias apagadas: todo funciona como siempre.
   LICENCIAS_URL: Joi.string().allow('').default(''),
   LICENCIAS_PRODUCTO: Joi.string().allow('').default(''),

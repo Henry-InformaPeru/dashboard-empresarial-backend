@@ -32,6 +32,8 @@ export class ListarUsuariosUseCase {
       nombreCompleto: u.nombreCompleto,
       estado: u.estado,
       fechaCreacion: u.fechaCreacion,
+      mfaHabilitado: u.mfaHabilitado ?? false,
+      mfaObligatorio: u.mfaObligatorio ?? false,
     }));
   }
 }
